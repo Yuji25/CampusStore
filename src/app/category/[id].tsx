@@ -1,43 +1,52 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProductCard } from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
 
 export default function CategoryDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
 
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAddProduct = (product: Product): void => {
+    Alert.alert(
+      'Cart Coming Soon',
+      `Cart is coming soon! You selected "${product.name}" (₹${product.price}).`,
+    );
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.content}>
-          <View style={styles.bannerCard}>
-            <Image
-              source={{ uri: category.image }}
-              style={styles.bannerImage}
-              resizeMode="cover"
-            />
-            <View style={styles.bannerBody}>
-              <Text style={styles.categoryTitle}>{category.name}</Text>
-              <Text style={styles.categorySubtitle}>
-                Browse campus essentials in {category.name}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>Products coming next</Text>
-            <Text style={styles.placeholderBody}>
-              In Assignment 4, this screen will display all campus products belonging to{' '}
-              {category.name}.
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <Text style={styles.categoryTitle}>{category.name}</Text>
+            <Text style={styles.productCount}>
+              {categoryProducts.length} campus essentials available
             </Text>
           </View>
-        </View>
+
+          <View style={styles.productGrid}>
+            {categoryProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAdd={handleAddProduct}
+              />
+            ))}
+          </View>
+        </ScrollView>
       ) : (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>Category not found</Text>
@@ -63,53 +72,30 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F7FB',
   },
-  content: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
     padding: 16,
-    gap: 16,
+    paddingBottom: 24,
   },
-  bannerCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E6EAF2',
-    overflow: 'hidden',
-  },
-  bannerImage: {
-    width: '100%',
-    height: 160,
-    backgroundColor: '#EDF2F9',
-  },
-  bannerBody: {
-    padding: 16,
+  header: {
+    marginBottom: 16,
   },
   categoryTitle: {
     fontSize: 22,
     fontWeight: '700',
     color: '#132238',
   },
-  categorySubtitle: {
+  productCount: {
     fontSize: 14,
     color: '#5B6B82',
     marginTop: 4,
   },
-  placeholderCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E6EAF2',
-    padding: 18,
-  },
-  placeholderTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1A73E8',
-    marginBottom: 6,
-  },
-  placeholderBody: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#5B6B82',
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   emptyContainer: {
     flex: 1,
