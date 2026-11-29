@@ -1,7 +1,30 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CategoryCard } from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleCategoryPress = (category: Category): void => {
+    Alert.alert(
+      'Category Selected',
+      `You tapped "${category.name}". Category screens are coming in the next milestone!`,
+    );
+  };
+
+  const trimmedQuery = searchQuery.trim();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header Section */}
@@ -22,14 +45,36 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* Search Bar (Uncontrolled for Assignment 1) */}
+      {/* Controlled Search Bar */}
       <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search notebooks, snacks, bottles..."
-          placeholderTextColor="#7A869A"
-          returnKeyType="search"
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search notebooks, snacks, bottles..."
+            placeholderTextColor="#7A869A"
+            returnKeyType="search"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={styles.clearButton}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {trimmedQuery.length > 0 && (
+          <View style={styles.searchPreview}>
+            <Text style={styles.searchPreviewText}>
+              Searching for: <Text style={styles.searchPreviewQuery}>{trimmedQuery}</Text>
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Main Scrollable Content */}
@@ -37,6 +82,7 @@ export default function HomeScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
@@ -46,12 +92,14 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>Campus Essentials, All in One Place</Text>
-          <Text style={styles.infoBody}>
-            Category cards will appear here in the next milestone so you can jump straight into
-            stationery, snacks, bottles, and more.
-          </Text>
+        <View style={styles.categoryGrid}>
+          {categories.map((category) => (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              onPress={handleCategoryPress}
+            />
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -117,22 +165,57 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6EAF2',
   },
-  searchInput: {
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#F0F4FA',
     borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#132238',
     borderWidth: 1,
     borderColor: '#DCE3F0',
+    paddingRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 15,
+    color: '#132238',
+  },
+  clearButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: '#DCE3F0',
+  },
+  clearButtonText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#132238',
+  },
+  searchPreview: {
+    marginTop: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: '#E8F0FE',
+    borderRadius: 8,
+  },
+  searchPreviewText: {
+    fontSize: 13,
+    color: '#132238',
+  },
+  searchPreviewQuery: {
+    fontWeight: '700',
+    color: '#1A73E8',
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     padding: 16,
+    paddingBottom: 24,
   },
   sectionHeader: {
     marginBottom: 16,
@@ -148,22 +231,9 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: '#5B6B82',
   },
-  infoCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E6EAF2',
-  },
-  infoTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#132238',
-    marginBottom: 6,
-  },
-  infoBody: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#5B6B82',
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
 });
