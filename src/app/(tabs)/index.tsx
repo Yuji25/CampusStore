@@ -1,6 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,12 +15,13 @@ import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
+  const router = useRouter();
 
   const handleCategoryPress = (category: Category): void => {
-    Alert.alert(
-      'Category Selected',
-      `You tapped "${category.name}". Category screens are coming in the next milestone!`,
-    );
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   };
 
   const trimmedQuery = searchQuery.trim();
@@ -41,7 +42,7 @@ export default function HomeScreen() {
 
         <View style={styles.locationRow}>
           <Text style={styles.locationLabel}>Delivering to:</Text>
-          <Text style={styles.locationValue}>North Campus • Hostel Block B</Text>
+          <Text style={styles.locationValue}>Uniworld 1 • Boys Block B3</Text>
         </View>
       </View>
 

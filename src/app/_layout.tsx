@@ -4,6 +4,16 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="category/[id]"
+        options={{
+          title: 'Category',
+          headerBackTitle: 'Home',
+          headerTintColor: '#132238',
+          headerStyle: { backgroundColor: '#FFFFFF' },
+          headerShadowVisible: false,
+        }}
+      />
     </Stack>
   );
 }
