@@ -30,7 +30,9 @@ CampusStore/
 ├── tsconfig.json
 ├── README.md
 ├── database/
-│   └── schema.sql               # PostgreSQL tables, constraints & RLS setup (A6)
+│   ├── schema.sql               # PostgreSQL tables, constraints & RLS setup (A6)
+│   ├── seed.sql                 # Original 6 categories & 18 products seed (A7)
+│   └── queries.sql              # SQL filtering, JOIN, aggregate & UPDATE queries (A7)
 └── src/
     ├── app/
     │   ├── _layout.tsx          # Root Stack navigator
@@ -83,6 +85,7 @@ export type Product = {
 - **Assignment 4 (`assignment-4`)**: `products.ts` typed catalog, `products.filter(...)` by `categoryId`, reusable `ProductCard`, product-specific `ADD` placeholder alert.
 - **Assignment 5 (`assignment-5`)**: 2-column `FlatList` (`renderItem`, `keyExtractor`, `numColumns={2}`, `columnWrapperStyle`, `ListHeaderComponent`, `ListEmptyComponent`), distinct invalid-category state, and final documentation.
 - **Assignment 6 (`assignment-6`)**: Supabase PostgreSQL relational schema (`public.category` and `public.products`), primary/foreign keys, `CHECK`/`NOT NULL`/`UNIQUE` constraints, and RLS enabled on both tables (`database/schema.sql`).
+- **Assignment 7 (`assignment-7`)**: Seeded 6 original campus categories and 18 products (counts: `4, 3, 3, 3, 3, 2` with odd-count categories for grid testing) using dynamic category ID lookups (`database/seed.sql`), plus SQL filter/search/JOIN/aggregate/targeted-UPDATE exercises (`database/queries.sql`).
 
 ---
 
@@ -119,18 +122,12 @@ Scan the QR code with **Expo Go** on your phone.
 
 ---
 
-## Screenshots
+## Evidence & Screenshots
 
-### Assignment 6 — Supabase Schema & Constraint Verification
-1. **Tables created (`public.category` and `public.products`)**:
-<img src="docs/A6-1.png" alt="Assignment 6 tables created" width="75%">
+All milestone screenshots are stored in `docs/` and indexed below:
 
-2. **Controlled constraint check (negative price rejected by `CHECK (price >= 0)`)**:
-<img src="docs/A6-2.png" alt="Assignment 6 negative price rejected" width="75%">
-
-### Assignment 5 — Mobile Catalogue UI
-1. **Home screen with search & category grid**:
-<img src="docs/home.jpeg" alt="home-screen" width="40%">
-
-2. **Category detail screen with 2-column FlatList & ADD alert**:
-<img src="docs/category.jpeg" alt="category-screen" width="40%">
+| Assignment | Evidence 1 | Evidence 2 |
+|---|---|---|
+| A5 — Local Catalogue UI | [Home screen & category grid](docs/home.jpeg) | [Category detail & ADD alert](docs/category.jpeg) |
+| A6 — Schema & RLS | [Tables created (`category` & `products`)](docs/A6-1.png) | [Negative price rejected by `CHECK`](docs/A6-2.png) |
+| A7 — Seed & Queries | [Total products count](docs/A7-1.png) | [Targeted `UPDATE` on Pastel Highlighters](docs/A7-2.png) |
