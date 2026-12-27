@@ -25,6 +25,8 @@ Root Stack (_layout.tsx)
 
 ```text
 CampusStore/
+├── .env.example
+├── .gitignore
 ├── app.json
 ├── package.json
 ├── tsconfig.json
@@ -34,28 +36,30 @@ CampusStore/
 │   ├── seed.sql                 # Original 6 categories & 18 products seed (A7)
 │   ├── queries.sql              # SQL filtering, JOIN, aggregate & UPDATE queries (A7)
 │   └── permissions.sql          # Read-only grants, RLS policies & checks (A8)
+├── utils/
+│   └── supabase.ts              # Nullable Supabase JS client using EXPO_PUBLIC_* (A9)
 └── src/
     ├── app/
     │   ├── _layout.tsx          # Root Stack navigator
     │   ├── (tabs)/
     │   │   ├── _layout.tsx      # Bottom Tabs (Home & Explore with Ionicons)
-    │   │   ├── index.tsx        # Home screen (Header, Search, Category Grid)
+    │   │   ├── index.tsx        # Home screen (live Supabase categories, search preview)
     │   │   └── explore.tsx      # Explore tab
     │   └── category/
     │       └── [id].tsx         # Dynamic category detail (FlatList + empty/invalid states)
     ├── components/
     │   ├── CategoryCard.tsx     # Reusable category tile
     │   └── ProductCard.tsx      # Reusable product card with ADD alert
-    └── data/
-        ├── categories.ts        # Category type + campus categories array
-        └── products.ts          # Product type + campus products array
+    └── types/
+        ├── category.ts          # Category TypeScript type (A9)
+        └── product.ts           # Product TypeScript type with category_id (A10)
 ```
 
 ---
 
 ## TypeScript Models
 
-### `Category` (`src/data/categories.ts`)
+### `Category` (`src/types/category.ts`)
 ```ts
 export type Category = {
   id: string;
@@ -64,15 +68,15 @@ export type Category = {
 };
 ```
 
-### `Product` (`src/data/products.ts`)
+### `Product` (`src/types/product.ts`)
 ```ts
 export type Product = {
   id: string;
-  categoryId: string;
   name: string;
-  price: number;
-  quantity: string;
   image: string;
+  category_id: string;
+  quantity: string;
+  price: number;
 };
 ```
 
@@ -88,6 +92,8 @@ export type Product = {
 - **Assignment 6 (`assignment-6`)**: Supabase PostgreSQL relational schema (`public.category` and `public.products`), primary/foreign keys, `CHECK`/`NOT NULL`/`UNIQUE` constraints, and RLS enabled on both tables (`database/schema.sql`).
 - **Assignment 7 (`assignment-7`)**: Seeded 6 original campus categories and 18 products (counts: `4, 3, 3, 3, 3, 2` with odd-count categories for grid testing) using dynamic category ID lookups (`database/seed.sql`), plus SQL filter/search/JOIN/aggregate/targeted-UPDATE exercises (`database/queries.sql`).
 - **Assignment 8 (`assignment-8`)**: Configured read-only Data API access (`SELECT` grants only for `anon` and `authenticated`, RLS policies for public categories and available products in `database/permissions.sql`) and verified read/denied-write behavior in Postman using the publishable key.
+- **Assignment 9 (`assignment-9`)**: Installed `@supabase/supabase-js`, added `.env.example` and `.gitignore` rule for `.env`, created nullable `utils/supabase.ts`, moved `Category` to `src/types/category.ts`, and migrated `HomeScreen` to fetch live categories with loading/error/empty states and ID normalization. *(Intermediate checkpoint: `CategoryScreen` temporarily kept local A5 products aligned to real DB IDs until A10.)*
+- **Assignment 10 (`assignment-10`)**: Moved `Product` to `src/types/product.ts` (`category_id`), migrated `CategoryScreen` to parallel Supabase queries (`Promise.all`, `.eq()`, `.maybeSingle()`) with distinct loading/error/not-found/empty states, fixed odd-count 2-column grids using a UI-only `empty-column` spacer, and deleted `src/data/`.
 
 ---
 
@@ -112,20 +118,30 @@ The client app and Postman tests use only the **publishable key** (`EXPO_PUBLIC_
 ## Test Scenarios
 
 1. **Home Screen & Search Preview**: Type in the Home search bar → `"Searching for: <query>"` and the **Clear** button appear; tapping **Clear** resets the input and hides both.
-2. **Category Navigation**: Tap any of the 6 category cards on Home → navigates to `/category/[id]` with the category's name in the header and only products matching `product.categoryId === id`.
-3. **Two-Column Product Grid & ADD Alert**: Products render 2 per row in `FlatList`. Tapping **ADD** opens an alert with that specific product's name and `₹` price.
-4. **Empty Category State**: Temporarily filter `categoryProducts` to `[]` (or add a category with 0 products) → `ListEmptyComponent` renders `"No products in <Category> yet"` while keeping the category header intact.
-5. **Invalid Category State**: Navigating to an unknown route like `/category/999` renders `"Category not found"` with a **Back to Home** button.
-6. **Tab & Back Navigation**: Back button returns from category detail to Home; switching between **Home** and **Explore** tabs works smoothly.
+2. **Live Categories & Missing `.env` Handling**: Without `.env`, Home displays a readable configuration error card without crashing. With valid `.env`, Home loads all 6 categories live from Supabase.
+3. **Live Category Products & Two-Column Grid**: Tap any category card → `CategoryScreen` fetches category details (`maybeSingle`) and matching products (`eq('category_id', id)`) in parallel with `Promise.all`. Odd-count categories (e.g. 3 products) keep equal half-width cards using a UI-only `empty-column` spacer, and the header count shows only real products.
+4. **Product-Specific ADD Placeholder**: Tapping **ADD** triggers a placeholder alert with that product's name and `₹` price (no cart state or DB writes).
+5. **Empty Category State**: Open a valid category with 0 products → `ListEmptyComponent` renders `"No products in <Category> yet"` while keeping the category header intact.
+6. **Invalid Category State**: Navigating to an unknown numeric route like `/category/999` renders `"Category not found"` with a **Back to Home** button.
+7. **Live Database Update**: Edit a product's name, price, or image in Supabase Table Editor and reopen its category → updated data appears without editing source files.
+8. **Tab & Back Navigation**: Back button returns from category detail to Home; switching between **Home** and **Explore** tabs works smoothly.
+
+*(Known limitation: some external third-party/placeholder image URLs may fail or change over time; self-hosted storage is a future milestone.)*
 
 ---
 
 ## Running Locally
 
-```powershell
-npm install
-npx expo start
-```
+1. Copy `.env.example` to `.env` in the project root and fill in your Supabase **Project URL** and **Publishable key** (`sb_publishable_...` only — never commit `.env`):
+   ```env
+   EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   EXPO_PUBLIC_SUPABASE_KEY=your_publishable_key
+   ```
+2. Install dependencies and start Expo with a cleared cache:
+   ```powershell
+   npm install
+   npx expo start -c
+   ```
 
 Scan the QR code with **Expo Go** on your phone.
 
@@ -141,3 +157,5 @@ All milestone screenshots are stored in `docs/` and indexed below:
 | A6 — Schema & RLS | [Tables created (`category` & `products`)](docs/A6-1.png) | [Negative price rejected by `CHECK`](docs/A6-2.png) |
 | A7 — Seed & Queries | [Total products count](docs/A7-1.png) | [Targeted `UPDATE` on Pastel Highlighters](docs/A7-2.png) |
 | A8 — Data API & Security | [Postman `GET` filtered by `category_id=2`](docs/A8-1.png) | [Postman denied `PATCH` (`401`)](docs/A8-2.png) |
+| A9 — SDK & Live Categories | [Missing `.env` configuration error](docs/A9-1.png) | [Live edited category name](docs/A9-2.png) |
+| A10 — Live Product Catalogue | [Odd-count grid (Hostel Snacks)](docs/A10-1.png) | [Empty category state](docs/A10-2.png) |
